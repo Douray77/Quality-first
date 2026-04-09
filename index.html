@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🍬 别名连连看 · 糖果记忆大作战</title>
+    <!-- Font Awesome & Google Font -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(145deg, #ffdde1 0%, #f9c9e2 50%, #d4e6f1 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #3b2b2b;
+        }
+        #app {
+            width: 100%;
+            max-width: 1300px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 64px;
+            padding: 28px 24px;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.2), 0 0 0 2px #fff9e6 inset;
+            border: 1px solid rgba(255,255,240,0.7);
+        }
+        .tabs {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: #ffeac2;
+            border: 3px solid #ffffff;
+            color: #7b4f3a;
+            font-size: 1.3rem;
+            font-weight: 700;
+            padding: 12px 30px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #bb8f6e, 0 6px 12px rgba(0,0,0,0.1);
+            transition: all 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .tab-btn i { font-size: 1.4rem; color: #e84393; }
+        .tab-btn.active {
+            background: #ffb7c5;
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #bb8f6e, 0 6px 12px rgba(0,0,0,0.1);
+            color: #2d1b1b;
+        }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        h2 {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #6b3a2a;
+            text-shadow: 4px 4px 0 #ffd89c;
+            margin-bottom: 24px;
+            letter-spacing: 2px;
+        }
+        h3 {
+            font-weight: 600;
+            color: #7b4a32;
+            margin: 20px 0 10px;
+        }
+        .candy-card {
+            background: linear-gradient(145deg, #feeac9, #ffe0b5);
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 0 14px 0 #b2825a, 0 8px 16px rgba(0,0,0,0.15);
+            border: 3px solid #fff5e0;
+        }
+        button {
+            background: #fec7ad;
+            border: 3px solid #fff2d4;
+            color: #552e1a;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #b87e5e, 0 4px 8px rgba(0,0,0,0.1);
+            transition: 0.08s;
+            font-family: 'Quicksand', sans-serif;
+        }
+        button.primary {
+            background: #ffa5c3;
+            box-shadow: 0 8px 0 #b84c6e;
+            color: #2d0e1a;
+        }
+        button:active { transform: translateY(6px); box-shadow: 0 2px 0 #b87e5e; }
+        button:disabled { opacity: 0.5; transform: none; pointer-events: none; }
+        input, textarea {
+            background: #fff9f0;
+            border: 3px solid #ffe0b9;
+            border-radius: 40px;
+            padding: 14px 22px;
+            font-size: 1rem;
+            width: 100%;
+            margin-bottom: 12px;
+            font-family: 'Quicksand', sans-serif;
+        }
+        .difficulty-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 28px;
+            margin: 30px 0;
+        }
+        .difficulty-item {
+            background: #fff2db;
+            border-radius: 60px;
+            padding: 28px 20px;
+            text-align: center;
+            box-shadow: 0 16px 0 #bb8b6b, 0 12px 20px rgba(0,0,0,0.1);
+            border: 3px solid white;
+            transition: 0.1s;
+            cursor: pointer;
+        }
+        .difficulty-item.selected {
+            box-shadow: 0 0 0 6px #fbbb2d, 0 16px 0 #9f6e4e;
+            transform: scale(0.99);
+            background: #ffe6b3;
+        }
+        .difficulty-item h3 { font-size: 2rem; margin: 8px 0; }
+        .difficulty-badge {
+            background: #ffb6d9;
+            padding: 8px 20px;
+            border-radius: 40px;
+            display: inline-block;
+            font-weight: 700;
+        }
+        .game-board {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin: 20px 0;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 12px;
+            background: rgba(255,240,210,0.4);
+            padding: 20px;
+            border-radius: 60px;
+        }
+        .employee-card, .alias-card {
+            background: radial-gradient(circle at 30% 25%, #fffde7, #fed0bb);
+            border-radius: 30px;
+            padding: 14px 6px;
+            text-align: center;
+            box-shadow: 0 10px 0 #b35d5d, 0 6px 10px rgba(0,0,0,0.15);
+            border: 3px solid #fff3cf;
+            cursor: pointer;
+            transition: 0.1s;
+            font-weight: 700;
+            color: #3e1e1e;
+        }
+        .employee-card.selected, .alias-card.selected {
+            box-shadow: 0 0 0 6px #ffe484, 0 10px 0 #b35d5d;
+            transform: scale(0.96);
+        }
+        .employee-card.eliminated, .alias-card.eliminated {
+            opacity: 0.15;
+            pointer-events: none;
+            filter: grayscale(0.5);
+            box-shadow: 0 4px 0 #b35d5d;
+            transform: translateY(6px);
+        }
+        .avatar {
+            width: 70px; height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 8px;
+            border: 4px solid #ffddbb;
+            background: #fcd5b5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #9b4b2e;
+        }
+        .alias-text {
+            font-size: 1.3rem;
+            padding: 12px 4px;
+            background: #ffdbb5;
+            border-radius: 40px;
+        }
+        .timer-box {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: #aad6c7;
+            padding: 8px 24px;
+            border-radius: 60px;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.05), 0 6px 0 #5f8b7a;
+            color: #1f3d34;
+        }
+        .mistake-box {
+            background: #f9b9b9;
+            padding: 8px 24px;
+            border-radius: 60px;
+            font-weight: 700;
+            box-shadow: 0 6px 0 #b15a5a;
+        }
+        .rank-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fbeed9;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 8px 0 #ad8266;
+        }
+        .rank-table th { background: #d9b48f; padding: 16px; color: #2d1a0e; }
+        .rank-table td { padding: 14px; border-bottom: 2px solid #eac5a0; }
+        .toast-msg {
+            background: #ffd966;
+            padding: 16px 30px;
+            border-radius: 50px;
+            font-weight: 700;
+            box-shadow: 0 6px 0 #b68b40;
+        }
+        .flex-row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+        .small-badge { background: #ffc8a2; padding: 8px 20px; border-radius: 40px; }
+        .hidden { display: none !important; }
+        .personal-best-panel {
+            display: flex;
+            gap: 24px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .best-item {
+            background: #fcd7b2;
+            border-radius: 40px;
+            padding: 12px 24px;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.05);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="game"><i class="fas fa-candy-cane"></i> 甜蜜闯关</button>
+        <button class="tab-btn" data-tab="admin"><i class="fas fa-users"></i> 糖果员工库</button>
+        <button class="tab-btn" data-tab="rank"><i class="fas fa-trophy"></i> 荣誉榜</button>
+    </div>
+
+    <!-- 游戏主面板 -->
+    <div id="panel-game" class="panel active">
+        <div id="login-area">
+            <h2><i class="fas fa-candy"></i> 别名连连看</h2>
+            <div class="candy-card">
+                <div class="flex-row">
+                    <input type="text" id="player-name" placeholder="你的姓名" value="糖果侠">
+                    <input type="text" id="player-yami" placeholder="娅米账号" value="candy01">
+                    <button class="primary" id="confirm-player-btn"><i class="fas fa-smile"></i> 确认身份</button>
+                </div>
+                <p style="margin-top:12px"><i class="fas fa-cookie-bite"></i> 登录后选择难度，开始甜蜜配对！</p>
+            </div>
+            <!-- 难度选择界面 -->
+            <div id="difficulty-selector" class="hidden">
+                <h2 style="font-size:2rem;">🍭 选择你的挑战难度</h2>
+                <div class="difficulty-grid">
+                    <div class="difficulty-item" data-diff="easy">
+                        <h3>🍬 简单</h3>
+                        <div class="difficulty-badge">10对 · 20个方块</div>
+                        <p style="margin:16px 0">适合新手，轻松愉快</p>
+                        <button class="primary start-diff-btn" data-diff="easy">开始游戏</button>
+                    </div>
+                    <div class="difficulty-item" data-diff="medium">
+                        <h3>🍡 中等</h3>
+                        <div class="difficulty-badge">20对 · 40个方块</div>
+                        <p style="margin:16px 0">考验观察力与策略</p>
+                        <button class="primary start-diff-btn" data-diff="medium">开始游戏</button>
+                    </div>
+                    <div class="difficulty-item" data-diff="hard">
+                        <h3>🍫 困难</h3>
+                        <div class="difficulty-badge">40对 · 80个方块</div>
+                        <p style="margin:16px 0">真正的连连看高手</p>
+                        <button class="primary start-diff-btn" data-diff="hard">开始游戏</button>
+                    </div>
+                </div>
+                <div class="candy-card" style="margin-top:16px">
+                    <p><i class="fas fa-candy"></i> 规则：点击员工→再点击别名，正确消除。最多允许3次错误，第3次错误重置本局。</p>
+                </div>
+            </div>
+        </div>
+        <!-- 游戏进行区域 -->
+        <div id="gameplay-area" class="hidden">
+            <div class="flex-row" style="justify-content:space-between">
+                <h2 id="difficulty-title">简单 · 10对</h2>
+                <div class="timer-box"><i class="far fa-clock"></i> <span id="level-timer">0.0</span>s</div>
+                <div class="mistake-box"><i class="fas fa-heart-broken"></i> 剩余错误: <span id="mistake-count">3</span></div>
+                <button id="reset-game-btn" class="primary"><i class="fas fa-redo-alt"></i> 重来</button>
+            </div>
+            <div id="game-message" class="toast-msg hidden"></div>
+            <div class="game-board">
+                <h3><i class="fas fa-id-badge"></i> 点击员工</h3>
+                <div id="employee-grid" class="card-grid"></div>
+                <h3><i class="fas fa-tag"></i> 再点击别名</h3>
+                <div id="alias-grid" class="card-grid"></div>
+            </div>
+            <div id="win-message" class="toast-msg hidden"></div>
+            <div style="margin-top:20px">
+                <button id="back-to-difficulty" class="primary"><i class="fas fa-arrow-left"></i> 返回难度选择</button>
+            </div>
+        </div>
+        <!-- 个人最快成绩（分难度） -->
+        <div class="personal-best-panel">
+            <div class="best-item">🍬 简单最佳: <span id="best-easy">--</span>秒</div>
+            <div class="best-item">🍡 中等最佳: <span id="best-medium">--</span>秒</div>
+            <div class="best-item">🍫 困难最佳: <span id="best-hard">--</span>秒</div>
+        </div>
+    </div>
+
+    <!-- 后台管理 -->
+    <div id="panel-admin" class="panel">
+        <h2><i class="fas fa-candy-cane"></i> 糖果员工库</h2>
+        <div class="flex-row">
+            <button id="admin-add-demo" class="primary"><i class="fas fa-gift"></i> 填充演示数据(60+人)</button>
+            <button id="admin-export-csv"><i class="fas fa-download"></i> 导出通关名单</button>
+        </div>
+        <div class="candy-card">
+            <div class="flex-row">
+                <input type="text" id="admin-real" placeholder="真实姓名" value="糖小甜">
+                <input type="text" id="admin-alias" placeholder="别名(逗号分隔)" value="甜甜,小糖果">
+                <input type="text" id="admin-yami" placeholder="娅米账号" value="tang01">
+                <input type="text" id="admin-photo" placeholder="照片URL(留空自动头像)" value="https://api.dicebear.com/9.x/avataaars/svg?seed=Sweet">
+            </div>
+            <button id="admin-add-btn" class="primary"><i class="fas fa-plus"></i> 添加/更新员工</button>
+        </div>
+        <h3>👥 员工列表 (<span id="emp-count">0</span>)</h3>
+        <div id="admin-list" style="max-height:450px; overflow-y:auto;"></div>
+    </div>
+
+    <!-- 排行榜 -->
+    <div id="panel-rank" class="panel">
+        <h2><i class="fas fa-crown"></i> 通关荣耀榜 TOP50</h2>
+        <button id="refresh-rank" class="primary"><i class="fas fa-sync"></i> 刷新</button>
+        <table class="rank-table">
+            <thead><tr><th>排名</th><th>玩家</th><th>娅米</th><th>难度</th><th>用时(秒)</th><th>时间</th></tr></thead>
+            <tbody id="rank-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ---------- 数据存储 ----------
+        const STORE_EMP = 'candy_alias_employees_v2';
+        const STORE_REC = 'candy_alias_records_v2';
+        let employees = [];
+        let records = [];
+
+        // 难度配置：简单10对，中等20对，困难40对
+        const difficultyConfig = {
+            easy:   { pairs: 10, name: '简单', display: '10对 · 20个方块' },
+            medium: { pairs: 20, name: '中等', display: '20对 · 40个方块' },
+            hard:   { pairs: 40, name: '困难', display: '40对 · 80个方块' }
+        };
+
+        // 游戏状态
+        let currentDifficulty = null;
+        let gamePairs = [];
+        let selectedEmployeeId = null;
+        let gameStartTime = null;
+        let timerInterval = null;
+        let gameFinished = false;
+        let mistakeLeft = 3;          // 剩余错误次数
+        let player = { name:'', yami:'' };
+        let totalSeconds = 0;
+
+        // DOM
+        const tabs = document.querySelectorAll('.tab-btn');
+        const panels = { game: document.getElementById('panel-game'), admin: document.getElementById('panel-admin'), rank: document.getElementById('panel-rank') };
+        const loginArea = document.getElementById('login-area');
+        const diffSelector = document.getElementById('difficulty-selector');
+        const gameplayArea = document.getElementById('gameplay-area');
+        const empGrid = document.getElementById('employee-grid');
+        const aliasGrid = document.getElementById('alias-grid');
+        const timerSpan = document.getElementById('level-timer');
+        const mistakeSpan = document.getElementById('mistake-count');
+        const gameMsg = document.getElementById('game-message');
+        const winMsg = document.getElementById('win-message');
+        const bestEasy = document.getElementById('best-easy');
+        const bestMedium = document.getElementById('best-medium');
+        const bestHard = document.getElementById('best-hard');
+
+        // 加载存储
+        function loadStorage() {
+            let e = localStorage.getItem(STORE_EMP);
+            if(e) { try { employees = JSON.parse(e); } catch{ employees = []; } }
+            if(!employees.length) initDemoEmployees();
+            let r = localStorage.getItem(STORE_REC);
+            if(r) { try { records = JSON.parse(r); } catch{ records = []; } }
+        }
+        function saveEmps() { localStorage.setItem(STORE_EMP, JSON.stringify(employees)); }
+        function saveRecs() { localStorage.setItem(STORE_REC, JSON.stringify(records)); }
+
+        function initDemoEmployees() {
+            employees = [
+                { id:'e1', realName:'张伟', aliases:['张大炮','伟哥'], yami:'zw', photoUrl:'https://api.dicebear.com/9.x/avataaars/svg?seed=Zhang' },
+                { id:'e2', realName:'李莉', aliases:['莉莉','Lily'], yami:'ll', photoUrl:'https://api.dicebear.com/9.x/avataaars/svg?seed=Lily' },
+                { id:'e3', realName:'王强', aliases:['强哥','小强'], yami:'wq', photoUrl:'https://api.dicebear.com/9.x/avataaars/svg?seed=Qiang' },
+                { id:'e4', realName:'赵雨萱', aliases:['小雨','萱萱'], yami:'zyx', photoUrl:'https://api.dicebear.com/9.x/avataaars/svg?seed=Yuxuan' },
+                { id:'e5', realName:'陈博', aliases:['博士','老陈'], yami:'cb', photoUrl:'https://api.dicebear.com/9.x/avataaars/svg?seed=Bo' },
+            ];
+            const more = ['刘芒','周杰','吴迪','孙怡','郑爽','林欣','黄潇','徐晨','孙阳','朱莉','马可','苏西','彭博','曾敏','魏蓝','冯宇','邓超','董洁','梁浩','唐甜','苏苏','李雷','韩梅梅','赵四','刘能','谢广坤','宋小宝','小沈阳','贾玲','沈腾'];
+            more.forEach((n,i)=>{
+                employees.push({ id:'ex'+i+Date.now(), realName:n, aliases:[n.charAt(0)+'老师', n+n], yami:n.toLowerCase(), photoUrl:`https://api.dicebear.com/9.x/avataaars/svg?seed=${n}` });
+            });
+            saveEmps();
+        }
+
+        function avatarHtml(url, name) {
+            if(url && url.trim()) return `<img class="avatar" src="${url}" alt="${name}" onerror="this.style.display='none'; this.nextSibling.style.display='flex';"><div class="avatar" style="display:none;">${name.charAt(0)}</div>`;
+            return `<div class="avatar">${name.charAt(0)}</div>`;
+        }
+
+        function shuffle(arr) { for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+        // 初始化对局
+        function initGame(difficulty) {
+            const cfg = difficultyConfig[difficulty];
+            if(employees.length < cfg.pairs) { alert(`员工数量不足${cfg.pairs}，请先去后台添加`); return false; }
+            const shuffled = shuffle([...employees]);
+            const selected = shuffled.slice(0, cfg.pairs);
+            gamePairs = selected.map(emp => {
+                const alias = emp.aliases.length ? emp.aliases[Math.floor(Math.random()*emp.aliases.length)] : emp.realName;
+                return { id: emp.id, realName: emp.realName, alias, photoUrl: emp.photoUrl, eliminated: false };
+            });
+            selectedEmployeeId = null;
+            gameFinished = false;
+            mistakeLeft = 3;
+            mistakeSpan.textContent = mistakeLeft;
+            return true;
+        }
+
+        function renderGame() {
+            const activeEmps = gamePairs.filter(p => !p.eliminated);
+            const empItems = shuffle(activeEmps.map(p => ({ id:p.id, realName:p.realName, photoUrl:p.photoUrl })));
+            empGrid.innerHTML = empItems.map(e => {
+                const sel = (selectedEmployeeId === e.id) ? 'selected' : '';
+                return `<div class="employee-card ${sel}" data-empid="${e.id}">${avatarHtml(e.photoUrl, e.realName)}<div style="margin-top:8px;">${e.realName}</div></div>`;
+            }).join('');
+            const aliasItems = shuffle(activeEmps.map(p => ({ empId: p.id, alias: p.alias })));
+            aliasGrid.innerHTML = aliasItems.map(a => `<div class="alias-card" data-empid="${a.empId}"><div class="alias-text">${a.alias}</div></div>`).join('');
+
+            if(activeEmps.length === 0) {
+                gameFinished = true;
+                stopTimer();
+                const timeUsed = (Date.now() - gameStartTime)/1000;
+                totalSeconds = timeUsed;
+                winMsg.classList.remove('hidden');
+                winMsg.innerHTML = `🎉 恭喜！你完成了${difficultyConfig[currentDifficulty].name}难度！ 用时 ${timeUsed.toFixed(2)} 秒 🎉`;
+                // 保存记录
+                const rec = {
+                    player: player.name, yami: player.yami, difficulty: currentDifficulty,
+                    time: parseFloat(timeUsed.toFixed(2)), date: new Date().toLocaleString()
+                };
+                records.push(rec);
+                records.sort((a,b)=> a.time - b.time);
+                if(records.length>50) records = records.slice(0,50);
+                saveRecs();
+                updatePersonalBest();
+            } else {
+                winMsg.classList.add('hidden');
+            }
+        }
+
+        function startTimer() {
+            stopTimer();
+            gameStartTime = Date.now();
+            timerInterval = setInterval(() => {
+                if(gameFinished) return;
+                const el = (Date.now() - gameStartTime)/1000;
+                timerSpan.textContent = el.toFixed(1);
+            }, 100);
+        }
+        function stopTimer() { if(timerInterval) clearInterval(timerInterval); timerInterval = null; }
+
+        function resetGame() {
+            if(!currentDifficulty) return;
+            stopTimer();
+            if(!initGame(currentDifficulty)) return;
+            renderGame();
+            startTimer();
+            gameMsg.classList.add('hidden');
+        }
+
+        // 处理错误
+        function handleMistake() {
+            mistakeLeft--;
+            mistakeSpan.textContent = mistakeLeft;
+            if(mistakeLeft <= 0) {
+                gameMsg.classList.remove('hidden');
+                gameMsg.innerHTML = '💔 错误已达3次，重置本局！';
+                resetGame();
+            } else {
+                gameMsg.classList.remove('hidden');
+                gameMsg.innerHTML = `⚠️ 配对错误！剩余错误次数：${mistakeLeft}`;
+                selectedEmployeeId = null;
+                renderGame();
+            }
+        }
+
+        // 游戏点击
+        function onGameClick(e) {
+            if(gameFinished) return;
+            const card = e.target.closest('.employee-card, .alias-card');
+            if(!card) return;
+            if(card.classList.contains('eliminated')) return;
+            const empId = card.dataset.empid;
+            const isEmp = card.classList.contains('employee-card');
+            const pair = gamePairs.find(p=>p.id === empId);
+            if(!pair || pair.eliminated) return;
+
+            if(isEmp) {
+                selectedEmployeeId = (selectedEmployeeId === empId) ? null : empId;
+                renderGame();
+            } else {
+                if(!selectedEmployeeId) {
+                    gameMsg.classList.remove('hidden'); gameMsg.innerHTML = '👆 请先点击员工头像'; return;
+                }
+                if(selectedEmployeeId === empId) {
+                    // 正确消除
+                    pair.eliminated = true;
+                    selectedEmployeeId = null;
+                    renderGame();
+                    gameMsg.classList.add('hidden');
+                } else {
+                    // 错误处理
+                    handleMistake();
+                }
+            }
+        }
+
+        function updatePersonalBest() {
+            if(!player.yami) return;
+            const myRecords = records.filter(r=> r.yami === player.yami);
+            // 分难度计算最佳
+            const bests = { easy: null, medium: null, hard: null };
+            myRecords.forEach(r => {
+                if(bests[r.difficulty] === null || r.time < bests[r.difficulty]) bests[r.difficulty] = r.time;
+            });
+            bestEasy.textContent = bests.easy ? bests.easy.toFixed(2) : '--';
+            bestMedium.textContent = bests.medium ? bests.medium.toFixed(2) : '--';
+            bestHard.textContent = bests.hard ? bests.hard.toFixed(2) : '--';
+        }
+
+        function showDifficultySelector() {
+            loginArea.classList.remove('hidden');
+            diffSelector.classList.remove('hidden');
+            gameplayArea.classList.add('hidden');
+            document.getElementById('difficulty-title').textContent = '';
+        }
+
+        // 事件绑定
+        function bind() {
+            tabs.forEach(t=> t.addEventListener('click', ()=>{
+                const tab = t.dataset.tab;
+                tabs.forEach(b=>b.classList.remove('active')); t.classList.add('active');
+                Object.values(panels).forEach(p=>p.classList.remove('active'));
+                panels[tab].classList.add('active');
+                if(tab==='rank') renderRank();
+                if(tab==='admin') renderAdmin();
+            }));
+
+            document.getElementById('confirm-player-btn').addEventListener('click', ()=>{
+                const n = document.getElementById('player-name').value.trim();
+                const y = document.getElementById('player-yami').value.trim();
+                if(!n||!y) { alert('请输入姓名和账号'); return; }
+                player = { name:n, yami:y };
+                diffSelector.classList.remove('hidden');
+                updatePersonalBest();
+            });
+
+            document.querySelectorAll('.start-diff-btn').forEach(btn=>{
+                btn.addEventListener('click', (e)=>{
+                    const diff = e.target.dataset.diff;
+                    currentDifficulty = diff;
+                    if(!initGame(diff)) return;
+                    loginArea.classList.add('hidden');
+                    diffSelector.classList.add('hidden');
+                    gameplayArea.classList.remove('hidden');
+                    document.getElementById('difficulty-title').textContent = `${difficultyConfig[diff].name} · ${difficultyConfig[diff].display}`;
+                    renderGame();
+                    startTimer();
+                });
+            });
+
+            document.getElementById('reset-game-btn').addEventListener('click', resetGame);
+            document.getElementById('back-to-difficulty').addEventListener('click', ()=>{
+                stopTimer();
+                showDifficultySelector();
+            });
+
+            empGrid.addEventListener('click', onGameClick);
+            aliasGrid.addEventListener('click', onGameClick);
+
+            // 后台
+            document.getElementById('admin-add-demo').addEventListener('click', ()=>{
+                initDemoEmployees();
+                renderAdmin();
+            });
+            document.getElementById('admin-add-btn').addEventListener('click', ()=>{
+                const r = document.getElementById('admin-real').value.trim();
+                const a = document.getElementById('admin-alias').value.trim();
+                const y = document.getElementById('admin-yami').value.trim();
+                const p = document.getElementById('admin-photo').value.trim();
+                if(!r||!y) return;
+                const aliases = a.split(',').map(s=>s.trim()).filter(s=>s);
+                employees.push({ id:'e'+Date.now()+Math.random(), realName:r, aliases, yamiAccount:y, photoUrl:p });
+                saveEmps(); renderAdmin();
+            });
+            document.getElementById('admin-export-csv').addEventListener('click', ()=>{
+                let csv = "玩家,娅米,难度,用时,日期\n";
+                records.forEach(r=>{ csv += `${r.player},${r.yami},${r.difficulty},${r.time},${r.date}\n`; });
+                const blob = new Blob(["\uFEFF"+csv], {type:'text/csv'});
+                const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='通关名单.csv'; a.click();
+            });
+            document.getElementById('refresh-rank').addEventListener('click', renderRank);
+        }
+
+        function renderAdmin() {
+            document.getElementById('emp-count').textContent = employees.length;
+            const list = document.getElementById('admin-list');
+            list.innerHTML = employees.map(e=>`
+                <div style="background:#fcead9; border-radius:30px; padding:12px; margin-bottom:10px; display:flex; gap:12px; align-items:center;">
+                    ${avatarHtml(e.photoUrl, e.realName)}
+                    <div><b>${e.realName}</b> 别名: ${e.aliases.join('、')}<br><small>${e.yamiAccount}</small></div>
+                    <button data-remove="${e.id}" class="admin-del" style="margin-left:auto; background:#e09090;">删除</button>
+                </div>`).join('');
+            list.querySelectorAll('.admin-del').forEach(b=> b.addEventListener('click', (ev)=>{
+                const id = ev.target.dataset.remove;
+                employees = employees.filter(emp=>emp.id !== id);
+                saveEmps(); renderAdmin();
+            }));
+        }
+
+        function renderRank() {
+            const sorted = [...records].sort((a,b)=> a.time - b.time).slice(0,50);
+            document.getElementById('rank-body').innerHTML = sorted.map((r,i)=> `<tr><td>${i+1}</td><td>${r.player}</td><td>${r.yami}</td><td>${difficultyConfig[r.difficulty]?.name||r.difficulty}</td><td>${r.time}</td><td>${r.date}</td></tr>`).join('');
+        }
+
+        // 启动
+        loadStorage();
+        bind();
+        renderAdmin();
+        updatePersonalBest();
+    })();
+</script>
+</body>
+</html>
